@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#f5f5f2">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'unsafe-inline' blob: data:; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Loop Pedal</title>
   <link rel="icon" href="__APP_ICON_DATA_URI__">
   <style>
@@ -545,6 +545,70 @@
     }
     /* APP:STYLE:END */
 
+    /* Browser Kitty header controls. Keep the touch targets on both layouts. */
+    [data-bk-actions] {
+      --bk-control-color: #666963;
+      --bk-control-hover: #20211f;
+      justify-content: flex-end;
+      align-items: center;
+      column-gap: 16px;
+    }
+    [data-bk-actions] > button[data-bk-action] {
+      box-sizing: border-box;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      flex: 0 0 44px;
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      box-shadow: none;
+      color: var(--bk-control-color);
+      font: 750 12px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      letter-spacing: normal;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    [data-bk-actions] > [data-bk-action="help"] svg {
+      display: block;
+      width: 20px;
+      height: 20px;
+    }
+    [data-bk-actions] > button[data-bk-action]:hover {
+      color: var(--bk-control-hover);
+      background: transparent;
+      box-shadow: none;
+    }
+    [data-bk-actions] > button[data-bk-action]:active { transform: none; opacity: .65; }
+    [data-bk-actions] > button[data-bk-action]:focus:not(:focus-visible) { outline: none; }
+    [data-bk-actions] > button[data-bk-action]:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: -3px;
+    }
+    @media (max-width: 680px), (pointer: coarse) {
+      [data-bk-actions] { column-gap: 8px; }
+    }
+    @media (max-width: 440px) {
+      header .brand-name {
+        display: block;
+        font-size: 14px;
+        line-height: 1.2;
+        white-space: normal;
+        text-wrap: balance;
+        overflow-wrap: anywhere;
+      }
+      header .brand-name > #brandName {
+        display: inline;
+        white-space: normal;
+      }
+    }
   </style>
 </head>
 <body>
@@ -555,13 +619,13 @@
           <img id="appBrandIcon" src="__APP_ICON_DATA_URI__" alt="">
         </div>
         <div class="brand-copy">
-          <p class="brand-name"><span id="brandName">Loop Pedal</span><span class="version-badge" id="versionBadge">v1.0.0-rc.1</span></p>
+          <p class="brand-name"><span id="brandName">Loop Pedal</span><span class="version-badge" id="versionBadge">v1.0.0-rc.2</span></p>
           <p class="brand-meta" data-i18n="brandMeta">録音・ループ再生・音を重ねる</p>
         </div>
       </div>
-      <div class="header-actions">
-        <button class="language-button" id="languageButton" type="button" aria-label="Switch language">EN</button>
-        <button class="icon-button header-icon-button" id="helpButton" type="button" data-i18n-title="helpTitle" data-i18n-aria-label="helpTitle" title="使い方と注意事項" aria-label="使い方と注意事項">
+      <div class="header-actions" data-bk-actions>
+        <button class="language-button" id="languageButton" type="button" aria-label="英語に切り替え" title="英語に切り替え" data-bk-action="language">EN</button>
+        <button class="icon-button header-icon-button" id="helpButton" type="button" data-i18n-title="helpTitle" data-i18n-aria-label="helpTitle" title="使い方と注意事項" aria-label="使い方と注意事項" data-bk-action="help" aria-haspopup="dialog" aria-controls="helpDialog">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.35 2.35 0 1 1 3.72 1.9c-.92.67-1.52 1.12-1.52 2.1"/><path d="M12 17h.01"/></svg>
         </button>
       </div>
@@ -754,7 +818,7 @@
     </div>
   </dialog>
 
-  <dialog id="helpDialog" aria-labelledby="helpTitle">
+  <dialog id="helpDialog" aria-labelledby="helpTitle" data-bk-panel="help">
     <div class="dialog-header">
       <h2 id="helpTitle" data-i18n="helpTitle">使い方と注意事項</h2>
       <button class="icon-button" id="closeHelpButton" type="button" data-i18n-title="close" data-i18n-aria-label="close" title="閉じる" aria-label="閉じる">
@@ -781,7 +845,7 @@
         <li data-i18n="helpNoteBrowser">画面ロック、着信、タブ切り替え、マイクの切断で録音が止まる場合があります。復帰後は明示的に再開してください。</li>
         <li data-i18n="helpNoteLatency">端末や接続方式による録音遅延は完全には自動補正できません。パッドで位置を調整してください。ループの境目では短い音量調整を行うため、素材によって聞こえ方が変わることがあります。</li>
       </ul>
-      <p class="dialog-note" data-i18n="helpOffline">音声処理に外部サービスは使いません。配布HTMLは単一ファイルですが、マイクや音声処理はブラウザの対応状況に左右されます。</p>
+      <p class="dialog-note" data-i18n="helpOffline">音声処理は端末内で行います。保存したHTMLで録音の準備ができない場合は、マイクの許可を確認して再度お試しください。端末によってはHTTPSで開く必要があります。</p>
       <!-- APP:HELP:END -->
     </div>
   </dialog>
@@ -1315,7 +1379,7 @@ registerProcessor('loop-pedal-processor', LoopPedalProcessor);
           "helpNoteStorage": "録音はメモリにのみ保持します。ページの更新・終了で消えます。必要な音声はWAVで保存してください。",
           "helpNoteBrowser": "画面ロック、着信、タブ切り替え、マイクの切断で録音が止まる場合があります。復帰後は明示的に再開してください。音声処理が完全に停止した場合は再読み込みが必要で、未保存の録音は失われます。",
           "helpNoteLatency": "端末や接続方式による録音遅延は完全には自動補正できません。パッドで位置を調整してください。ループの境目では短い音量調整を行うため、素材によって聞こえ方が変わることがあります。",
-          "helpOffline": "音声処理に外部サービスは使いません。配布HTMLは単一ファイルですが、マイクや音声処理はブラウザの対応状況に左右されます。"
+          "helpOffline": "音声処理は端末内で行います。保存したHTMLで録音の準備ができない場合は、マイクの許可を確認して再度お試しください。端末によってはHTTPSで開く必要があります。"
         },
         "en": {
           "brandMeta": "Record · Loop · Layer",
@@ -1462,7 +1526,7 @@ registerProcessor('loop-pedal-processor', LoopPedalProcessor);
           "helpNoteStorage": "Takes are kept only in memory and disappear if the page closes or reloads. Download a WAV to keep them.",
           "helpNoteBrowser": "Screen lock, calls, tab switching or microphone disconnection can interrupt recording. Resume explicitly after returning. If the audio engine stops entirely, reloading is required and unsaved recordings are lost.",
           "helpNoteLatency": "Device-dependent latency cannot always be corrected automatically. Adjust per-track timing if needed. A brief level adjustment is used at loop edges, so the transition may sound different depending on the recording.",
-          "helpOffline": "No online audio service is required. The distributed HTML is self-contained, but microphone support depends on your browser."
+          "helpOffline": "Audio stays on this device. If recording won't start from a saved HTML file, check microphone permissions and try again. Some devices require HTTPS."
         }
       };
 
@@ -1656,6 +1720,7 @@ registerProcessor('loop-pedal-processor', LoopPedalProcessor);
         document.querySelectorAll('[data-i18n-aria-label]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nAriaLabel)); });
         $('#languageButton').textContent = language === 'ja' ? 'EN' : 'JA';
         $('#languageButton').setAttribute('aria-label', language === 'ja' ? '英語に切り替え' : 'Switch to Japanese');
+        $('#languageButton').title = $('#languageButton').getAttribute('aria-label');
         document.title = language === 'ja' ? APP_CONFIG.nameJa : APP_CONFIG.name;
         $('#brandName').textContent = language === 'ja' ? APP_CONFIG.nameJa : APP_CONFIG.name;
         $('#footerName').textContent = language === 'ja' ? APP_CONFIG.nameJa : APP_CONFIG.name;
@@ -1859,6 +1924,28 @@ registerProcessor('loop-pedal-processor', LoopPedalProcessor);
           track.addEventListener('mute', () => microphoneMuted(stream));
         });
       }
+      async function loadLoopWorklet(audioWorklet) {
+        const source = $('#loopWorkletSource').textContent;
+        const url = URL.createObjectURL(new Blob([source],{type:'text/javascript'}));
+        try {
+          await audioWorklet.addModule(url);
+        } catch (error) {
+          // Some browsers reject Blob modules when opening the HTML from disk.
+          // Retry only that case, with the same built-in processor.
+          if (location.protocol !== 'file:' || error?.name !== 'AbortError') throw error;
+          await audioWorklet.addModule('data:text/javascript;charset=utf-8,' + encodeURIComponent(source));
+        } finally {
+          URL.revokeObjectURL(url);
+        }
+      }
+      function audioStateChanged(audio) {
+        // A failed attempt can still dispatch statechange after close or retry.
+        if (audio !== context) return;
+        // Mobile audio focus can change without a visibility event.
+        if (audio.state !== 'running' && activeMic && !initializing && !needsResume) {
+          interruption('');
+        }
+      }
       async function prepareMicrophone() {
         if (initializing || exporting) return;
         if (processorFailed) {
@@ -1907,20 +1994,11 @@ registerProcessor('loop-pedal-processor', LoopPedalProcessor);
         updateUI();
         try {
           if (!context) {
-            context = new (window.AudioContext || window.webkitAudioContext)({latencyHint:'interactive'});
-            context.addEventListener('statechange', () => {
-              // Mobile OS audio focus changes can suspend the context without
-              // a visibility event. Do not auto-restart an unfinished take.
-              if (context.state !== 'running' && activeMic && !initializing && !needsResume) {
-                interruption('');
-              }
-            });
+            const audio = new (window.AudioContext || window.webkitAudioContext)({latencyHint:'interactive'});
+            context = audio;
+            audio.addEventListener('statechange', () => audioStateChanged(audio));
             // Start/resume in the initiating user gesture before permission prompts.
-            const initialResume = context.resume();
-            const source = $('#loopWorkletSource').textContent;
-            const url = URL.createObjectURL(new Blob([source],{type:'text/javascript'}));
-            try { await context.audioWorklet.addModule(url); }
-            finally { URL.revokeObjectURL(url); }
+            await Promise.all([audio.resume(), loadLoopWorklet(audio.audioWorklet)]);
             engine = new AudioWorkletNode(context, 'loop-pedal-processor', {
               numberOfInputs:1, numberOfOutputs:1, outputChannelCount:[1]
             });
@@ -1933,7 +2011,6 @@ registerProcessor('loop-pedal-processor', LoopPedalProcessor);
               updateUI();
             };
             engine.connect(context.destination);
-            await initialResume;
             send({type:'configure',bpm:Number($('#bpmInput').value),bars:Number($('#barsSelect').value)});
           }
           const stream = await navigator.mediaDevices.getUserMedia({
@@ -1964,8 +2041,9 @@ registerProcessor('loop-pedal-processor', LoopPedalProcessor);
           // A failed first AudioWorklet load must be retryable. Keeping a context
           // without its node would make every subsequent mic attempt fail.
           if (!engine && context) {
-            try { await context.close(); } catch { /* already closed */ }
+            const failed = context;
             context = null;
+            try { await failed.close(); } catch { /* already closed */ }
           } else if (engine && activeMic) {
             needsResume = true;
             send({type:'interrupt'});

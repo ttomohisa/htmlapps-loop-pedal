@@ -20,8 +20,13 @@ The user explicitly starts any WAV download.
 
 The runtime Content Security Policy retains `connect-src 'none'`, and there
 are no runtime CDN assets, remote fonts, analytics or telemetry. The local
-AudioWorklet source is embedded in the generated HTML and loaded using a Blob URL;
-its ability to load in direct `file://` contexts must be tested per browser.
+AudioWorklet source is embedded in the generated HTML and loaded using a Blob URL.
+Only when that import fails with `AbortError` on `file:` does the app retry once
+with a data URL encoded from the same embedded source. No microphone data, file
+names or other user input are used to construct the module. Both builds allow
+`data:` in `script-src` for this case, omit `'self'` from that directive and
+disable inline event attributes. Network connections remain disabled. Test
+local file access and microphone permissions separately on each platform.
 
 The template's pinned dependency mechanism, lockfile and build verification are
 retained. No third-party runtime packages are currently required.

@@ -262,7 +262,7 @@ Main thread
 
 - PCMの受け渡し方式は実装時に決定する。ただしAudioWorkletの `process()` 内で大きなメモリ確保、ファイル生成、非同期I/Oは行わない。
 - `AudioContext.sampleRate` を実際の値として採用。44,100Hz / 48,000Hzを最低限テストする。
-- AudioWorkletモジュールの単一HTML埋め込みは `Blob URL` 方式を候補とし、HTTPS・`file://`・CSPの実機検証を必須とする。Blob URLが利用できることを無検証で前提にしない。
+- 内蔵のAudioWorkletはBlob URLから読み込む。保存したHTMLを直接開いたとき（`file:`）にBlobの読み込みが`AbortError`で失敗した場合だけ、同じ内蔵コードをdata URLで一度読み直す。読み込みに失敗したらマイクを要求せず、閉じた音声処理からの遅延イベントを無視して再試行できるようにする。HTTPS・`file://`・CSPの実機検証は引き続き必要。
 - 入力は原則1ch。マイクが複数chで届く場合は明示的にモノラルへ変換する。
 - ループ長Nは**セッション開始時に決定し、途中で変えない**。
 

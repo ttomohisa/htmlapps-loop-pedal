@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Kept the shared language and help controls and the audio tests in the PR build.
+- Fixed microphone setup when Chromium rejects the embedded Blob module in a saved HTML file. Closing a failed audio context no longer disrupts a retry.
 - Pending physical-device timing, interruption and audio-route verification, real-device download checks, and final stable v1.0.0 approval.
 
 ## 1.0.0-rc.2 - Loop transition refinement - 2026-10-15

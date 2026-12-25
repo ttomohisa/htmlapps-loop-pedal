@@ -14,6 +14,10 @@ This is a **manual test plan**, not a statement that every environment has passe
    Verify that the favicon matches the header icon, including the self-extract loader.
 4. Confirm the main page loads without requesting microphone permission.
 5. Open the browser console. Select **Enable microphone** and grant permission.
+   On local files, a rejected Blob import with `AbortError` should retry once
+   using the embedded module. On HTTPS no such retry should occur. If both
+   imports fail, confirm a new attempt works without a page reload or errors
+   from the old audio context. Deny permission separately and check the message.
    If the platform blocks microphone access or AudioWorklet loading from `file://`,
    record the exact browser version, message and restriction. Do not call this a pass.
 6. Record one pad after the count-in. Save a named WAV and check its RIFF header

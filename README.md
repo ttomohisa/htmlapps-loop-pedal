@@ -48,7 +48,7 @@ Audio capture, PCM tracks and WAV export run in the browser. No audio is uploade
 
 ## Browser support and limitations
 
-The app requires AudioWorklet, Web Audio API, Blob URL support and microphone permission. Browser/OS policies may require HTTPS or a secure local-file context. Direct `file://` operation, smartphone browsers, headphones, Bluetooth routing, background interruption and recovery still require physical-device verification.
+The app requires AudioWorklet, Web Audio API, Blob URL support and microphone permission. When a browser rejects the embedded Blob module with `AbortError` in a saved HTML file, the app retries locally using the same built-in code. Some browsers and devices require HTTPS. Direct `file://` operation, smartphone browsers, headphones, Bluetooth routing, background interruption and recovery still require physical-device verification.
 
 This is not a DAW: no unlimited overdubbing, effects, project persistence or file import. Acoustic latency, loop-boundary noise and speaker bleed remain device-dependent and are release gates.
 

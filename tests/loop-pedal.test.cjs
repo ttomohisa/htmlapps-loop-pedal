@@ -458,7 +458,7 @@ test('v0.4 UI exposes state-specific SVG and safe recovery affordances', () => {
 });
 
 
-// Extract the exact production WAV functions, rather than testing a reimplementation.
+// Exercise the exact functions shipped in the standalone application.
 function appFunction(name, async = false) {
   const start = app[1].indexOf('      ' + (async ? 'async ' : '') + 'function ' + name + '(');
   assert.ok(start >= 0, 'Function not found: ' + name);
@@ -466,6 +466,76 @@ function appFunction(name, async = false) {
   assert.ok(end > start, 'End of function not found: ' + name);
   return app[1].slice(start,end + '\n      }'.length);
 }
+function workletLoader(protocol,failures=[]) {
+  const urls=[],revoked=[];
+  const audioWorklet={async addModule(url){
+    urls.push(url);
+    if(failures.length)throw failures.shift();
+  }};
+  const URL={
+    createObjectURL(blob){assert.equal(blob.type,'text/javascript');return 'blob:test';},
+    revokeObjectURL(url){revoked.push(url);}
+  };
+  const load=vm.runInNewContext(appFunction('loadLoopWorklet',true)+'\nloadLoopWorklet',{
+    location:{protocol}, URL, Blob,
+    $:selector=>{assert.equal(selector,'#loopWorkletSource');return {textContent:worklet[1]};}
+  });
+  return {run:()=>load(audioWorklet),urls,revoked};
+}
+test('working Blob imports are used once on HTTPS and local files',async()=>{
+  for(const protocol of ['https:','file:']){
+    const attempt=workletLoader(protocol);
+    await attempt.run();
+    assert.deepEqual(attempt.urls,['blob:test']);
+    assert.deepEqual(attempt.revoked,['blob:test']);
+  }
+});
+test('a local Blob AbortError retries only the embedded processor and propagates a second error',async()=>{
+  const aborted=new DOMException('blocked','AbortError');
+  const attempt=workletLoader('file:',[aborted]);
+  await attempt.run();
+  assert.deepEqual(attempt.urls,['blob:test','data:text/javascript;charset=utf-8,'+encodeURIComponent(worklet[1])]);
+  assert.deepEqual(attempt.revoked,['blob:test']);
+  const failed=new Error('processor unavailable');
+  const twice=workletLoader('file:',[aborted,failed]);
+  await assert.rejects(twice.run(),error=>error===failed);
+  assert.equal(twice.urls.length,2);
+  assert.deepEqual(twice.revoked,['blob:test']);
+});
+test('never retry module failures on the web or unrelated file errors',async()=>{
+  for(const [protocol,name] of [['https:','AbortError'],['file:','SecurityError'],['file:','SyntaxError']]){
+    const failure=new DOMException('failed',name);
+    const attempt=workletLoader(protocol,[failure]);
+    await assert.rejects(attempt.run(),error=>error===failure);
+    assert.deepEqual(attempt.urls,['blob:test']);
+    assert.deepEqual(attempt.revoked,['blob:test']);
+  }
+});
+test('both standalone policies permit in-memory modules and keep network access disabled',()=>{
+  const loader=fs.readFileSync(path.join(__dirname,'..','scripts','build-self-extract.ps1'),'utf8');
+  for(const text of [html,loader]){
+    const policy=text.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)[1];
+    assert.match(policy,/script-src 'unsafe-inline' blob: data:;/);
+    assert.match(policy,/script-src-attr 'none';/);
+    assert.match(policy,/connect-src 'none';/);
+  }
+});
+test('a closed or replaced context cannot interrupt a later session',()=>{
+  const events=[];
+  const previous={state:'closed'},current={state:'suspended'};
+  const vars={context:null,activeMic:true,initializing:false,needsResume:false,
+    interruption:message=>events.push(message)};
+  const changed=vm.runInNewContext(appFunction('audioStateChanged')+'\naudioStateChanged',vars);
+  changed(previous);
+  vars.context=current;
+  changed(previous);
+  assert.deepEqual(events,[]);
+  changed(current);
+  assert.deepEqual(events,['']);
+  current.state='running';
+  changed(current);
+  assert.equal(events.length,1);
+});
 function loadWavCode() {
   const code = [
     appFunction('wavHeader'),appFunction('playbackSample'),
