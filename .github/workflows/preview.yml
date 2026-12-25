@@ -30,6 +30,9 @@ jobs:
     - name: Validate PowerShell syntax and encoding
       shell: powershell
       run: .\scripts\check-powershell-syntax.ps1
+    - name: Test Loop Pedal audio engine
+      shell: pwsh
+      run: node --test tests/loop-pedal.test.cjs tests/release-audit.test.cjs
     - name: Build and verify standalone HTML
       shell: pwsh
       run: ./scripts/check-repository.ps1
