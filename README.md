@@ -66,3 +66,7 @@ Run `node --test tests/loop-pedal.test.cjs tests/release-audit.test.cjs` for det
 ## License
 
 [MIT](LICENSE). No third-party runtime packages are currently used. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+## Version and licensing
+
+In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection. **Copy version info** copies only public build details. Input and filenames stay out of the clipboard.

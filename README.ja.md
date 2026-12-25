@@ -69,3 +69,7 @@ Node.jsで `node --test tests/loop-pedal.test.cjs tests/release-audit.test.cjs` 
 ## ライセンス
 
 [MIT](LICENSE)。サードパーティーライブラリは現時点で使用していません。詳細は [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) を参照してください。
+
+## バージョンとライセンス
+
+ヘルプの「アプリ情報」で、このファイルの版、生成日時（UTC）、本体のライセンス全文とソースコードの入手先を確認できます。画面幅が820px以下のときも同じ場所から開けます。「バージョン情報をコピー」に含まれるのは公開ビルド情報だけです。入力内容やファイル名は含みません。

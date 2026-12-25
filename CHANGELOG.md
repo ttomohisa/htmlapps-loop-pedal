@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
+- Add a version-only copy action with a manual fallback when clipboard access is denied.
+
 - Kept the shared language and help controls and the audio tests in the PR build.
 - Fixed microphone setup when Chromium rejects the embedded Blob module in a saved HTML file. Closing a failed audio context no longer disrupts a retry.
 - Pending physical-device timing, interruption and audio-route verification, real-device download checks, and final stable v1.0.0 approval.
